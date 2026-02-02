@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+    <style>
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            width: 300px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            width: 100%;
+            border: none;
+            background: #dc3545;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>My Profile</h2>
+    <p id="user">Loading...</p>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+    const token = localStorage.getItem("authToken");
+
+    if (!token) {
+        window.location.href = "login.html";
+    }
+
+    fetch("http://localhost:3000/me", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(res => {
+        if (!res.ok) throw new Error("Unauthorized");
+        return res.json();
+    })
+    .then(data => {
+        document.getElementById("user").textContent =
+            "Logged in as: " + data.username;
+    })
+    .catch(() => {
+        localStorage.removeItem("authToken");
+        window.location.href = "login.html";
+    });
+
+    function logout() {
+        localStorage.removeItem("authToken");
+        window.location.href = "login.html";
+    }
+</script>
+
+</body>
+</html>
